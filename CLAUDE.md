@@ -22,8 +22,9 @@ Ausnahme: rein interne Änderungen ohne sichtbare Auswirkung (Refactoring, Tests
   entschieden): Programmierstände mit Soll-Stand und Programmierung je Gerät mit Verlauf, Verlauf der Umsetzungen
   (Zuordnung Einheit/Verlastung), Prüftermin-Status mit einstellbarer Vorwarnzeit (Vorgabe 30 Tage).
   Daten bleiben lokal (Browser, optional Ordner auf dem PC). Beim Einlesen wird zusammengeführt, nie überschrieben.
-- Datenmodell (`src/typen.ts`): Satz = eine Lfd.-Nr. (HRT mit Zubehör), Teil = eine Zeile der Vorlage. Als Funkgerät
-  zählt der Typ „HRT“ (`TYP_GERAET`). Verlaufseinträge werden nie geändert.
+- Datenmodell (`src/typen.ts`): Satz = eine Lfd.-Nr. (Funkgerät mit Zubehör), Teil = eine Zeile der Vorlage. Als Funkgerät
+  zählen die Typen HRT, MRT und MRT-K (`GERAETE_TYPEN`, Issue #1), Legende in `TYP_LEGENDE` (`src/vorgaben.ts`).
+  Verlaufseinträge werden nie geändert.
 - Excel-Ausgabe und -Einlesen nutzen den Aufbau der Vorlage (Spalten über die Kopfzeile erkannt, „-“ = leer,
   verbundene Lfd.-Nr., Formeln wie `=G6` werden aufgelöst). Die Vorlage selbst und echte Geräte-, ISSI- oder
   Rufgruppendaten gehören nicht ins Repo (auch nicht in Tests – dort erfundene Daten aus `test/beispiel.ts`).

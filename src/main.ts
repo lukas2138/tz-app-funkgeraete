@@ -5,6 +5,7 @@ import {
   aktive,
   aktiveStaende,
   alleAuswerten,
+  anzahlGeraete,
   datumDe,
   geraet,
   gruppieren,
@@ -36,7 +37,7 @@ import { KameraLeser, codeAusDatei, kameraVerfuegbar } from './qrleser';
 import * as speicher from './speicher';
 import './thema';
 import type { Bestand, Programmierstand, Satz, Teil } from './typen';
-import { MODI, TYP_GERAET } from './vorgaben';
+import { GERAETE_TYPEN, LEGENDE_TEXT, MODI, TYP_GERAET, TYP_LEGENDE } from './vorgaben';
 
 // ---------- Hilfen ----------
 
@@ -112,6 +113,11 @@ const chip = (text: string, klasse: string): string => (text ? `<span class="st 
 const pruefChip = (s: PruefStatus | ''): string => (s ? chip(s, PRUEF_KLASSE[s]) : '');
 const progChip = (s: ProgStatus | ''): string => (s ? chip(s, PROG_KLASSE[s]) : '');
 
+// Legende der Typen (Issue #1) an allen Stellen mit data-legende
+document.querySelectorAll<HTMLElement>('[data-legende]').forEach((el) => {
+  el.innerHTML = '<strong>Legende Typ:</strong> ' + Object.entries(TYP_LEGENDE).map(([t, l]) => `<strong>${esc(t)}</strong> = ${esc(l)}`).join(' · ');
+});
+
 // ---------- Zustand ----------
 
 const AKTIV_SCHLUESSEL = 'tz-funkgeraete-aktiv';
@@ -163,7 +169,7 @@ function listeRendern(): void {
   const liste = speicher.alle().sort((a, b) => bezeichnung(a).localeCompare(bezeichnung(b), 'de'));
   for (const b of liste) {
     const z = zaehlen(b, alleAuswerten(b, stand), stand);
-    const geraete = z.typen[TYP_GERAET] ?? 0;
+    const geraete = anzahlGeraete(z);
     const li = document.createElement('li');
     li.innerHTML = `<button class="eintrag-liste${b.id === aktiv.id ? ' aktiv' : ''}">
       <span class="liste-symbol">${geraete}</span>
@@ -259,7 +265,7 @@ function uebersichtRendern(): void {
     k.innerHTML = `<p class="hinweis" style="grid-column:1/-1">Noch keine Geräte. Unter „Geräte“ mit <strong>„+ Gerät“</strong> anlegen oder links mit <strong>„⤒ Excel einlesen“</strong> die bisherige Excel-Vorlage übernehmen.</p>`;
   } else {
     const kacheln: [string, number, string, string][] = [
-      ['Funkgeräte (HRT)', z.typen[TYP_GERAET] ?? 0, '', ''],
+      ['Funkgeräte (HRT, MRT, MRT-K)', anzahlGeraete(z), '', ''],
       ['Prüftermin überfällig', z.ueberfaellig, 'st-ueber', 'pruef:Überfällig'],
       ['Prüftermin bald fällig', z.bald, 'st-bald', 'pruef:Bald fällig'],
       [soll ? 'Programmierung abweichend' : 'Programmierung: kein Soll-Stand', z.abweichend, 'st-bald', 'prog:Abweichend'],
@@ -272,6 +278,7 @@ function uebersichtRendern(): void {
   const typen = typenListe(aktiv);
   $('kacheln-hinweis').textContent =
     (alle.length ? `${alle.length} Sätze (Lfd.-Nr.) mit ${typen.map((t) => `${z.typen[t] ?? 0}× ${t}`).join(', ')}. ` : '') +
+    `Legende Typ: ${LEGENDE_TEXT}. ` +
     `Prüftermin: Überfällig = Termin vor heute · Bald fällig = innerhalb von ${aktiv.einstellungen.vorwarnTage} Tagen (siehe „Einstellungen“). ` +
     `Programmierung: Soll-Stand ${soll ? `„${soll.name}“` : 'nicht festgelegt (siehe „Programmierung“)'}. Kachel, Einheit oder Verlastung antippen öffnet die passend gefilterte Geräteliste.`;
   const ohne = alle.filter((a) => !aktiv.einstellungen.einheiten.includes(a.satz.einheit)).length;
@@ -398,7 +405,7 @@ function geraeteRendern(): void {
         <td class="sp-wahl"><input type="checkbox" data-wahl${w ? ' checked' : ''} aria-label="auswählen"></td>
         <td class="rechts">${s.nr || ''}</td>
         <td class="mono">${esc(s.name) || '<span class="klein-grau">–</span>'}${s.bemerkung ? `<span class="klein-grau">${esc(s.bemerkung)}</span>` : ''}</td>
-        <td>${esc(g?.bezeichnung ?? '') || `<span class="klein-grau">${g ? '' : 'ohne Funkgerät'}</span>`}<span class="klein-grau mono">${esc(g?.sn ?? '')}</span></td>
+        <td>${g ? `<strong title="${esc(TYP_LEGENDE[g.typ] ?? '')}">${esc(g.typ)}</strong> ` : ''}${esc(g?.bezeichnung ?? '') || `<span class="klein-grau">${g ? '' : 'ohne Funkgerät'}</span>`}<span class="klein-grau mono">${esc(g?.sn ?? '')}</span></td>
         <td class="nur-breit-zelle mono">${esc(g?.issi ?? '')}</td>
         <td>${esc(s.einheit)}${einheiten.includes(s.einheit) ? '' : ' <span class="st st-ueber" title="nicht in der Liste der Einheiten">!</span>'}</td>
         <td>${esc(s.verlastung)}</td>
@@ -471,7 +478,7 @@ function teileRendern(): void {
   $('s-teile').innerHTML = formTeile
     .map((t, i) => {
       const typOpt = auswahl(typen, t.typ, '–')
-        .map(([v, x]) => `<option value="${esc(v)}"${v === t.typ ? ' selected' : ''}>${esc(x)}</option>`)
+        .map(([v, x]) => `<option value="${esc(v)}"${v === t.typ ? ' selected' : ''}${TYP_LEGENDE[v] ? ` title="${esc(TYP_LEGENDE[v] ?? '')}"` : ''}>${esc(x)}</option>`)
         .join('');
       const hsg = [['', '–'], ['Ja', 'Ja'], ['Nein', 'Nein']].map(([v, x]) => `<option value="${v}"${v === t.hsg ? ' selected' : ''}>${x}</option>`).join('');
       return `<tr data-i="${i}"${istGeraet(t) ? ' class="ist-geraet"' : ''}>
@@ -495,7 +502,7 @@ $('s-teile').addEventListener('input', (ev) => {
   const feld = el.dataset.feld as keyof Teil | undefined;
   if (!t || !feld || feld === 'id') return;
   t[feld] = el.value;
-  if (feld === 'typ') el.closest('tr')?.classList.toggle('ist-geraet', el.value === TYP_GERAET);
+  if (feld === 'typ') el.closest('tr')?.classList.toggle('ist-geraet', GERAETE_TYPEN.includes(el.value));
   formularAktualisieren();
 });
 $('s-teile').addEventListener('click', (ev) => {
@@ -543,7 +550,7 @@ function formularAktualisieren(): void {
     : '<div><small>Nächster Prüftermin</small><strong>–</strong></div>';
   const prog = geraet(s)
     ? `<div class="gesamt"><small>Programmierung${s.programmVon ? ` · von ${esc(s.programmVon)}` : ''}</small><strong>${st ? esc(st.name || '(ohne Namen)') : '–'}</strong><small class="mono">${datumDe(s.programmDatum)}</small>${progChip(a.progStatus)}</div>`
-    : '<div><small>Programmierung</small><strong>–</strong><small>Kein Funkgerät (Typ „HRT“) im Satz</small></div>';
+    : '<div><small>Programmierung</small><strong>–</strong><small>Kein Funkgerät (Typ HRT, MRT oder MRT-K) im Satz</small></div>';
   $('s-berechnet').innerHTML = prog + termin;
 }
 
@@ -756,7 +763,7 @@ function programmierenOeffnen(ids: string[]): void {
     [...staende].sort((a, b) => Number(b.id === soll) - Number(a.id === soll)).map((s): [string, string] => [s.id, (s.name || '(ohne Namen)') + (s.id === soll ? ' (Soll-Stand)' : '')]),
     soll
   );
-  $('pr-umfang').textContent = umfangText(ids).replace(/ – bisher.*$/, '') + (ohne ? ` – ${ohne} davon ohne Funkgerät (Typ „HRT“), dort wird nichts eingetragen.` : '');
+  $('pr-umfang').textContent = umfangText(ids).replace(/ – bisher.*$/, '') + (ohne ? ` – ${ohne} davon ohne Funkgerät (Typ HRT, MRT oder MRT-K), dort wird nichts eingetragen.` : '');
   $<HTMLInputElement>('pr-datum').value = heute();
   $<HTMLInputElement>('pr-von').value = bearbeiter();
   $<HTMLInputElement>('pr-bemerkung').value = '';
@@ -990,9 +997,9 @@ function einstellungenRendern(): void {
     $('liste-' + feld).innerHTML = liste
       .map((e, i) => {
         const n = verwendet(feld, e);
-        const fest = feld === 'typen' && e === TYP_GERAET;
+        const fest = feld === 'typen' && GERAETE_TYPEN.includes(e);
         const was = feld === 'typen' ? 'Teil' : 'Gerät';
-        return `<li data-i="${i}"><input value="${esc(e)}" aria-label="${esc(e)}"${fest ? ' readonly title="Typ des Funkgeräts – fest"' : ''}><small>${n} ${was}${n === 1 ? '' : 'e'}</small>
+        return `<li data-i="${i}"><input value="${esc(e)}" aria-label="${esc(e)}"${fest ? ' readonly title="Typ des Funkgeräts – fest"' : ''}><small>${n} ${was}${n === 1 ? '' : 'e'}${feld === 'typen' && TYP_LEGENDE[e] ? ` · ${esc(TYP_LEGENDE[e] ?? '')}` : ''}</small>
         <button class="knopf-flach" data-hoch title="nach oben"${i ? '' : ' disabled'}>▲</button>
         <button class="knopf-flach gefahr" data-weg title="${n ? 'Wird noch verwendet' : 'Entfernen'}"${n || fest ? ' disabled' : ''}>✕</button></li>`;
       })
@@ -1010,7 +1017,7 @@ for (const feld of LISTEN) {
     const alt = liste[i];
     const neu = el.value.trim();
     if (alt === undefined || alt === neu) return;
-    if (!neu || liste.some((e, j) => j !== i && e === neu) || (feld === 'typen' && neu === TYP_GERAET)) {
+    if (!neu || liste.some((e, j) => j !== i && e === neu) || (feld === 'typen' && GERAETE_TYPEN.includes(neu))) {
       fehler(new Error('Der Name fehlt oder ist schon vergeben.'));
       el.value = alt;
       return;

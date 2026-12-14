@@ -3,7 +3,7 @@
 // (Einstellungen), OK = Termin später, ohne Termin kein Status.
 
 import type { Bestand, Satz, Teil } from './typen';
-import { TYP_GERAET } from './vorgaben';
+import { GERAETE_TYPEN } from './vorgaben';
 
 export type PruefStatus = 'Überfällig' | 'Bald fällig' | 'OK';
 export const PRUEF_STATUS: PruefStatus[] = ['Überfällig', 'Bald fällig', 'OK'];
@@ -34,8 +34,8 @@ export function datumDe(iso: string): string {
   return m ? `${m[3]}.${m[2]}.${m[1]}` : '';
 }
 
-export const istGeraet = (t: Teil): boolean => t.typ === TYP_GERAET;
-/** Das Funkgerät (HRT) eines Satzes – die erste Zeile vom Typ HRT */
+export const istGeraet = (t: Teil): boolean => GERAETE_TYPEN.includes(t.typ);
+/** Das Funkgerät eines Satzes – die erste Zeile vom Typ HRT, MRT oder MRT-K */
 export const geraet = (s: Satz): Teil | undefined => s.teile.find(istGeraet);
 
 export const aktive = (b: Bestand): Satz[] => b.saetze.filter((s) => !s.geloescht);
@@ -73,7 +73,7 @@ export interface SatzAuswertung {
   naechster: string;
   tage: number | null;
   pruefStatus: PruefStatus | '';
-  /** '' = Satz ohne Funkgerät (HRT) */
+  /** '' = Satz ohne Funkgerät (HRT, MRT, MRT-K) */
   progStatus: ProgStatus | '';
   standName: string;
 }
@@ -146,11 +146,14 @@ export function gruppieren(b: Bestand, h: string, feld: 'einheit' | 'verlastung'
     .filter((g) => g.liste.length || g.bekannt);
 }
 
-/** Typen in der Reihenfolge der Einstellungen, danach weitere verwendete */
+/** Verwendete Typen in der Reihenfolge der Einstellungen, danach weitere verwendete */
 export function typenListe(b: Bestand): string[] {
   const verwendet = [...new Set(aktive(b).flatMap((s) => s.teile.map((t) => t.typ || '(ohne Typ)')))];
-  return [...b.einstellungen.typen, ...verwendet.filter((t) => !b.einstellungen.typen.includes(t)).sort()];
+  return [...b.einstellungen.typen.filter((t) => verwendet.includes(t)), ...verwendet.filter((t) => !b.einstellungen.typen.includes(t)).sort()];
 }
+
+/** Anzahl der Funkgeräte (Teile vom Typ HRT, MRT, MRT-K) einer Zählung */
+export const anzahlGeraete = (z: Zaehlung): number => GERAETE_TYPEN.reduce((n, t) => n + (z.typen[t] ?? 0), 0);
 
 /** Anzahl Funkgeräte je Programmierstand (Schlüssel: Stand-ID, '' = keine Angabe) */
 export function nachStand(b: Bestand): Map<string, number> {

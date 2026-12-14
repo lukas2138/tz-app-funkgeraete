@@ -7,10 +7,12 @@
 // (Umsetzungen der Zuordnung/Verlastung und Programmierungen).
 // Datumsangaben als Text JJJJ-MM-TT, leer = nicht eingetragen.
 
-/** Eine Zeile der Vorlage: HRT oder Zubehörteil */
+import { GERAETE_TYPEN } from './vorgaben';
+
+/** Eine Zeile der Vorlage: Funkgerät (HRT, MRT, MRT-K) oder Zubehörteil */
 export interface Teil {
   id: string;
-  /** Spalte „Typ“, z. B. HRT, Akku, Ladeschale */
+  /** Spalte „Typ“, z. B. HRT, MRT, MRT-K, Akku, Ladeschale */
   typ: string;
   /** Spalte „Bezeichnung“, z. B. Motorola MXP600 */
   bezeichnung: string;
@@ -48,7 +50,7 @@ export interface Vermerk {
   erfasst: string;
 }
 
-/** Ein Satz = eine Lfd.-Nr. der Vorlage (HRT mit Zubehör) */
+/** Ein Satz = eine Lfd.-Nr. der Vorlage (Funkgerät mit Zubehör) */
 export interface Satz {
   id: string;
   /** Spalte „Lfd.-Nr.“ */
@@ -218,10 +220,13 @@ export function einstellungenNormalisieren(o: unknown, vorgabe: () => Einstellun
   const v = vorgabe();
   if (!o || typeof o !== 'object') return v;
   const r = o as Record<string, unknown>;
+  const typen = Array.isArray(r.typen) && liste(r.typen).length ? liste(r.typen) : v.typen;
+  // Funkgeräte-Typen sind immer wählbar (ältere Bestände kennen MRT und MRT-K noch nicht – Issue #1)
+  const fehlend = GERAETE_TYPEN.filter((t) => !typen.includes(t));
   return {
     einheiten: Array.isArray(r.einheiten) ? liste(r.einheiten) : v.einheiten,
     verlastungen: Array.isArray(r.verlastungen) ? liste(r.verlastungen) : v.verlastungen,
-    typen: Array.isArray(r.typen) && liste(r.typen).length ? liste(r.typen) : v.typen,
+    typen: [...typen.filter((t) => GERAETE_TYPEN.includes(t)), ...fehlend, ...typen.filter((t) => !GERAETE_TYPEN.includes(t))],
     vorwarnTage: typeof r.vorwarnTage === 'number' || typeof r.vorwarnTage === 'string' ? zahl(r.vorwarnTage) : v.vorwarnTage,
     sollStand: text(r.sollStand),
     geaendert: text(r.geaendert) || new Date(0).toISOString(),

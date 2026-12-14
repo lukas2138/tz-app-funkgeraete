@@ -12,7 +12,7 @@ import type { Cell, Fill, Workbook, Worksheet } from 'exceljs';
 import { aktive, aktiveStaende, heute, nachNr, pruefStatus, type PruefStatus } from './auswertung';
 import { neueId, neuerBestand, neuerStand, neuesTeil } from './bestand';
 import type { Bestand, Programmierstand, Satz, Vermerk } from './typen';
-import { einstellungenVorgabe, TYPEN_VORGABE } from './vorgaben';
+import { einstellungenVorgabe, GERAETE_TYPEN, TYP_LEGENDE, TYPEN_VORGABE } from './vorgaben';
 
 type ExcelModul = typeof import('exceljs');
 
@@ -212,10 +212,10 @@ function blattEinstellungen(wb: Workbook, b: Bestand): void {
   ws.getCell('B4').value = b.einstellungen.vorwarnTage;
   ws.getCell('A5').value = 'Soll-Programmierstand';
   ws.getCell('B5').value = b.staende.find((s) => s.id === b.einstellungen.sollStand && !s.geloescht)?.name ?? null;
-  kopfzeile(ws, 7, ['Zuordnung Einheit', 'Aktuelle Verlastung', 'Typ']);
-  const spalten = [b.einstellungen.einheiten, b.einstellungen.verlastungen, b.einstellungen.typen];
-  spalten.forEach((l, s) => l.forEach((w, i) => (ws.getCell(8 + i, s + 1).value = w)));
-  [30, 24, 16].forEach((w, i) => (ws.getColumn(i + 1).width = w));
+  kopfzeile(ws, 7, ['Zuordnung Einheit', 'Aktuelle Verlastung', 'Typ', 'Legende']);
+  const spalten = [b.einstellungen.einheiten, b.einstellungen.verlastungen, b.einstellungen.typen, b.einstellungen.typen.map((t) => TYP_LEGENDE[t] ?? '')];
+  spalten.forEach((l, s) => l.forEach((w, i) => (ws.getCell(8 + i, s + 1).value = w || null)));
+  [30, 24, 16, 34].forEach((w, i) => (ws.getColumn(i + 1).width = w));
 }
 
 /** Excel-Datei des Bestands */
@@ -478,8 +478,8 @@ export async function excelLesen(daten: ArrayBuffer, name: string): Promise<Exce
     const pruef = sp.pruef ? zellDatum(blatt, blatt.getCell(r, sp.pruef)) : '';
     const nrText = folgezelle(nrZelle) ? '' : t(r, sp.nr);
     if (!nrText && !felder.some(Boolean) && !pruef) continue;
-    // Neuer Satz: Lfd.-Nr. steht in der Zeile (nicht verbundene Folgezelle) oder es beginnt ein neues HRT ohne Nummer
-    const neu = !akt || !!nrText || (!folgezelle(nrZelle) && typ === 'HRT' && akt.teile.some((x) => x.typ === 'HRT'));
+    // Neuer Satz: Lfd.-Nr. steht in der Zeile (nicht verbundene Folgezelle) oder es beginnt ein neues Funkgerät ohne Nummer
+    const neu = !akt || !!nrText || (!folgezelle(nrZelle) && GERAETE_TYPEN.includes(typ) && akt.teile.some((x) => GERAETE_TYPEN.includes(x.typ)));
     if (neu) {
       akt = {
         id: neueId(),

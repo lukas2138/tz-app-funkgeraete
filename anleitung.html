@@ -49,11 +49,20 @@
 
     <section class="karte" id="ueberblick">
       <h2>1. Überblick</h2>
-      <p>Die App überwacht die <strong>Funkgeräte (HRT) und ihr Zubehör</strong> (Akkus, Ladeschalen …): welcher Einheit sie
+      <p>Die App überwacht die <strong>Funkgeräte (HRT, MRT, MRT-K) und ihr Zubehör</strong> (Akkus, Ladeschalen …): welcher Einheit sie
         zugeordnet sind, wo sie verlastet sind, wann der nächste Prüftermin ist und mit welchem Programmierstand sie programmiert
         sind. Inhalte und Spalten entsprechen der bisher genutzten Excel-Vorlage „Übersicht_HRT_TZ_2026.xlsx“ (Blätter
         „Übersicht TZ HRT &amp; Zubehör“ und „Programmierung HRT“). Dazu kommen die Programmierung je Gerät und ein Verlauf aller
         Umsetzungen und Programmierungen.</p>
+      <h3 id="legende">Legende der Typen</h3>
+      <ul>
+        <li><strong>HRT</strong> = Handheld Radio Terminal</li>
+        <li><strong>MRT</strong> = Mobile Radio Terminal</li>
+        <li><strong>MRT-K</strong> = Mobile Radio Terminal – Koffer</li>
+      </ul>
+      <p class="hinweis">Diese drei Typen zählen als <strong>Funkgerät</strong>; alle anderen Typen (Akku, Ladeschale …) als Zubehör.
+        Die Legende steht in der App unter „Geräte“, im Gerät, unter „Einstellungen → 3. Typ“ und in der Übersicht, außerdem im PDF
+        und in Excel (Blatt „Einstellungen“, Spalte „Legende“). Beim Zeigen auf einen Typ erscheint die Langform.</p>
       <ul>
         <li>Alle Daten bleiben <strong>lokal auf dem Gerät</strong> im Browser – kein Login, kein Server. Zusätzlich kann jeder
           Bestand automatisch in einen <strong>Ordner auf dem PC</strong> gespeichert werden (siehe <a href="#speichern">Speicherung</a>).</li>
@@ -98,7 +107,7 @@
     <section class="karte" id="uebersicht">
       <h2>3. Übersicht</h2>
       <ul>
-        <li><strong>Gesamtbestand</strong> als Kacheln: Funkgeräte (HRT), Prüftermin überfällig, Prüftermin bald fällig,
+        <li><strong>Gesamtbestand</strong> als Kacheln: Funkgeräte (HRT, MRT, MRT-K), Prüftermin überfällig, Prüftermin bald fällig,
           Programmierung abweichend und Programmierung ohne Angabe. Darunter die Anzahl je Typ.</li>
         <li>Haben Geräte keine oder eine nicht in den Einstellungen geführte Einheit, erscheint ein Warnhinweis.</li>
         <li><strong>Nach Zuordnung Einheit</strong> und <strong>Nach aktueller Verlastung</strong>: Anzahl je Typ, fällige
@@ -113,7 +122,8 @@
     <section class="karte" id="geraete">
       <h2>4. Geräte: erfassen, finden, ändern</h2>
       <p>Der Reiter <strong>„Geräte“</strong> listet alle Geräte (Zahl in Klammern). Ein Gerät entspricht einer <em>Lfd.-Nr.</em>
-        der Vorlage: das Funkgerät (Typ „HRT“) mit seinem Zubehör.</p>
+        der Vorlage: das Funkgerät (Typ HRT, MRT oder MRT-K, siehe <a href="#legende">Legende</a>) mit seinem Zubehör.
+        In der Spalte <em>Funkgerät</em> stehen Typ, Bezeichnung und SN.</p>
       <h3>Filtern und Sortieren</h3>
       <p>Über <em>Einheit</em>, <em>Verlastung</em>, <em>Prüftermin</em> (Überfällig, Bald fällig, OK, ohne Prüftermin – es zählt
         jedes Teil des Geräts), <em>Programmierung</em> (Soll-Stand, Abweichend, Programmiert, Keine Angabe) und <em>Suchen</em>
@@ -123,7 +133,7 @@
       <ol>
         <li><strong>„+ Gerät“</strong> tippen bzw. eine Zeile antippen. Die nächste freie Lfd.-Nr. ist vorbelegt; ist nach Einheit
           oder Verlastung gefiltert, sind diese schon eingetragen. Ein neues Gerät hat wie in der Vorlage die Zeilen HRT, Akku,
-          Akku, Ladeschale.</li>
+          Akku, Ladeschale. Für ein MRT oder MRT-K den Typ der ersten Zeile umstellen.</li>
         <li>Oben: <em>Lfd.-Nr.</em>, <em>Name</em> (z. B. OLEH-200), <em>Zuordnung Einheit</em>, <em>Aktuelle Verlastung</em>.</li>
         <li>Tabelle <em>Funkgerät und Zubehör</em>: je Zeile <em>Typ</em>, <em>Bezeichnung</em> (bereits verwendete werden
           vorgeschlagen), <em>SN</em>, <em>ISSI</em>, <em>THWin SaNr.</em>, <em>Handsprechgarnitur</em> (Ja/Nein/–) und
@@ -183,7 +193,7 @@
         <li><em>Programmierstand</em> wählen (der Soll-Stand steht oben), <em>Datum der Programmierung</em>, <em>Programmiert von</em>
           und optional eine <em>Bemerkung</em> eintragen, dann <strong>„Eintragen“</strong>.</li>
       </ol>
-      <p>Eingetragen wird nur bei Geräten mit einem Teil vom Typ „HRT“. Der Stand wird als aktuelle Programmierung übernommen, wenn das
+      <p>Eingetragen wird nur bei Geräten mit einem Teil vom Typ HRT, MRT oder MRT-K. Der Stand wird als aktuelle Programmierung übernommen, wenn das
         Datum nicht älter ist als die bisher eingetragene; in jedem Fall steht die Programmierung im Verlauf.</p>
       <h3>Status der Programmierung</h3>
       <ul>
@@ -224,7 +234,8 @@
           Auswahllisten. Neuen Eintrag ins Feld schreiben und <strong>„+ Einheit“</strong>, <strong>„+ Verlastung“</strong> bzw.
           <strong>„+ Typ“</strong> tippen (oder Eingabetaste). Mit ▲ die Reihenfolge ändern (gilt auch für Übersicht und Sortierung).
           Umbenennen ändert den Wert auch bei allen Geräten (ohne Eintrag im Verlauf). Entfernen (✕) geht nur, wenn der Eintrag nicht
-          verwendet wird. Der Typ „HRT“ kennzeichnet das Funkgerät und ist fest.</li>
+          verwendet wird. Die Typen HRT, MRT und MRT-K kennzeichnen das Funkgerät und sind fest; bei ihnen steht die Langform aus
+          der <a href="#legende">Legende</a>.</li>
         <li><strong>4. Prüftermin</strong>: <em>Vorwarnzeit [Tage]</em> für „Bald fällig“; 0 = keine Vorwarnung.</li>
       </ul>
     </section>
@@ -260,7 +271,8 @@
         <li><strong>„⤓ Excel“</strong>: Datei im Aufbau der Vorlage – Blatt „Übersicht TZ HRT &amp; Zubehör“ (Spalten A–K wie
           bisher, Lfd.-Nr. über die Zeilen eines Geräts verbunden, „-“ für leere Zellen, fällige Prüftermine farbig; rechts ergänzt:
           Bemerkung, Programmierstand, Programmiert am, Programmiert von), je Programmierstand ein Blatt wie „Programmierung HRT“,
-          dazu die Blätter „Verlauf“ und „Einstellungen“.</li>
+          dazu die Blätter „Verlauf“ und „Einstellungen“ (mit der Legende der Typen). Das PDF enthält die Legende auf der ersten Seite
+          und über „Geräte und Zubehör“.</li>
         <li><strong>„⤓ App-Datei“</strong> bzw. <strong>„↗ App-Datei teilen …“</strong>: vollständige Daten mit Verlauf
           (<code>.funkgeraete.json</code>) – zum Sichern und Weitergeben.</li>
         <li><strong>„▦ Link &amp; QR-Code“</strong>: ein Link mit dem ganzen Bestand (mit Verlauf) zum <strong>„Link kopieren“</strong>

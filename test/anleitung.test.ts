@@ -26,6 +26,6 @@ describe('Anleitung', () => {
   });
 
   it('nennt die Statuswerte und die Adresse', () => {
-    for (const t of ['Überfällig', 'Bald fällig', 'OK', 'Soll-Stand', 'Abweichend', 'Keine Angabe', 'https://funkgeraete.tz-lehrte.de/', 'Übersicht_HRT_TZ_2026.xlsx']) expect(anleitung).toContain(t);
+    for (const t of ['Überfällig', 'Bald fällig', 'OK', 'Soll-Stand', 'Abweichend', 'Keine Angabe', 'https://funkgeraete.tz-lehrte.de/', 'Übersicht_HRT_TZ_2026.xlsx', 'Handheld Radio Terminal', 'Mobile Radio Terminal – Koffer']) expect(anleitung).toContain(t);
   });
 });

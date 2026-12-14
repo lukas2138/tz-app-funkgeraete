@@ -1,6 +1,6 @@
 # TZ-App Funkgeräte
 
-Web-App zur **Überwachung der Funkgeräte (HRT) und ihres Zubehörs**: Zuordnung zu den Einheiten, aktuelle Verlastung,
+Web-App zur **Überwachung der Funkgeräte (HRT, MRT, MRT-K) und ihres Zubehörs**: Zuordnung zu den Einheiten, aktuelle Verlastung,
 Prüftermine und Dokumentation der Programmierung – mit Verlauf. Inhalte und Spalten entsprechen der bisherigen
 Excel-Vorlage „Übersicht_HRT_TZ_2026.xlsx“. Alles läuft im Browser, kein Login, kein Server.
 
@@ -22,6 +22,8 @@ Die ausführliche Bedienungsanleitung steht in der App unter **„Anleitung“**
   Soll-Stand; **Programmierung eintragen** je Gerät (Stand, Datum, von) mit Verlauf; Status Soll-Stand / Abweichend /
   Programmiert / Keine Angabe.
 - **Prüftermine**: Status Überfällig / Bald fällig (Vorwarnzeit einstellbar, Vorgabe 30 Tage) / OK je Teil.
+- **Typen** (Issue #1): HRT = Handheld Radio Terminal, MRT = Mobile Radio Terminal, MRT-K = Mobile Radio Terminal – Koffer
+  zählen als Funkgerät (`GERAETE_TYPEN`, Legende `TYP_LEGENDE` in `src/vorgaben.ts`); Legende in App, PDF und Excel.
 - **Einstellungen**: Auswahllisten Zuordnung Einheit, Aktuelle Verlastung, Typ; Vorwarnzeit.
 - **Excel einlesen**: bisherige Vorlage (verbundene Lfd.-Nr., „-“, Formeln wie `=G6`, Blatt „Programmierung HRT“) oder von
   der App erzeugte Datei → neuer Bestand.

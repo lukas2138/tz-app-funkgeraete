@@ -120,6 +120,7 @@
             <label class="feld feld-breit">Suchen<input id="flt-suche" type="search" placeholder="Name, SN, ISSI, THWin SaNr., Bemerkung …" autocomplete="off"></label>
           </div>
           <p class="hinweis" id="geraete-info"></p>
+          <p class="hinweis legende" data-legende></p>
           <div class="tabelle-rahmen">
             <table class="tabelle bestand-tabelle">
               <thead>
@@ -182,7 +183,8 @@
             <label class="feld">Neuer Typ<input data-neu="typen" autocomplete="off" placeholder="z. B. Fahrzeughalterung"></label>
             <button class="knopf" data-hinzu="typen">+ Typ</button>
           </div>
-          <p class="hinweis">Auswahl für die Spalte „Typ“. Als Funkgerät zählt der Typ „HRT“ (er lässt sich deshalb nicht umbenennen oder entfernen).</p>
+          <p class="hinweis">Auswahl für die Spalte „Typ“. Als Funkgerät zählen die Typen HRT, MRT und MRT-K (sie lassen sich deshalb nicht umbenennen oder entfernen).</p>
+          <p class="hinweis legende" data-legende></p>
         </section>
         <section class="karte">
           <h2>4. Prüftermin</h2>
@@ -226,7 +228,8 @@
         <tbody id="s-teile"></tbody>
       </table>
     </div>
-    <div class="aktionen abstand">
+    <p class="hinweis legende abstand" data-legende></p>
+    <div class="aktionen">
       <button class="knopf" id="s-teil-neu">+ Teil</button>
     </div>
     <datalist id="bezeichnungen"></datalist>

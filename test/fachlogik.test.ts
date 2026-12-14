@@ -92,3 +92,22 @@ describe('Weitergabe', () => {
     expect(() => dateiLesen('{"format":"tz-prueftermine"}')).toThrow();
   });
 });
+
+describe('Typen MRT und MRT-K (Issue #1)', () => {
+  it('zählen als Funkgerät', async () => {
+    const { anzahlGeraete } = await import('../src/auswertung');
+    const b = beispiel();
+    b.saetze[0]!.teile[0]!.typ = 'MRT';
+    b.saetze[1]!.teile[0]!.typ = 'MRT-K';
+    const a = alleAuswerten(b, H);
+    expect(a.map((x) => x.progStatus)).toEqual(['Keine Angabe', 'Keine Angabe', 'Keine Angabe', 'Keine Angabe']);
+    expect(anzahlGeraete(zaehlen(b, a, H))).toBe(4);
+  });
+  it('ältere Bestände bekommen die Typen in der Auswahl ergänzt', async () => {
+    const { einstellungenNormalisieren } = await import('../src/typen');
+    const { einstellungenVorgabe, TYP_LEGENDE } = await import('../src/vorgaben');
+    const e = einstellungenNormalisieren({ typen: ['HRT', 'Akku', 'Ladeschale'] }, einstellungenVorgabe);
+    expect(e.typen).toEqual(['HRT', 'MRT', 'MRT-K', 'Akku', 'Ladeschale']);
+    expect(TYP_LEGENDE).toEqual({ HRT: 'Handheld Radio Terminal', MRT: 'Mobile Radio Terminal', 'MRT-K': 'Mobile Radio Terminal – Koffer' });
+  });
+});

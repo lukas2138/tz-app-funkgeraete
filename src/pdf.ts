@@ -26,6 +26,7 @@ import {
 import { APP_ADRESSE, PDF_DATEN_FUNKGERAETE, dateiInhalt, dateiStamm } from './codec';
 import { datenEinbetten } from './pdfdaten';
 import type { Bestand, Vermerk } from './typen';
+import { LEGENDE_TEXT } from './vorgaben';
 
 const B = 841.89;
 const H = 595.28;
@@ -219,7 +220,7 @@ export async function pdfErzeugen(b: Bestand, jetzt = new Date()): Promise<Uint8
   r.tabelle(
     [
       { titel: 'Sätze (Lfd.-Nr.)', breite: 70, rechts: true },
-      ...typen.map((t): Spalte => ({ titel: t, breite: 60, rechts: true })),
+      ...typen.map((t): Spalte => ({ titel: t, breite: Math.min(60, 400 / Math.max(1, typen.length)), rechts: true })),
       { titel: 'Prüftermin überfällig', breite: 70, rechts: true },
       { titel: 'Prüftermin bald fällig', breite: 70, rechts: true },
       { titel: 'Programmierung abweichend', breite: 80, rechts: true },
@@ -228,6 +229,7 @@ export async function pdfErzeugen(b: Bestand, jetzt = new Date()): Promise<Uint8
     [[zahlText(gesamt.saetze), ...typen.map((t) => zahlText(gesamt.typen[t] ?? 0)), farbig(gesamt.ueberfaellig, ROT), farbig(gesamt.bald, GELB), farbig(gesamt.abweichend, GELB), farbig(gesamt.keineAngabe, GRAU)]],
     { fett: () => true }
   );
+  r.absatz(`Legende Typ: ${LEGENDE_TEXT}.`);
   r.absatz(
     `Prüftermin: Überfällig = Termin überschritten · Bald fällig = innerhalb von ${b.einstellungen.vorwarnTage} Tagen · Programmierung: Soll-Stand = ${soll ? `„${soll.name}“` : 'nicht festgelegt'}.`
   );
@@ -236,11 +238,12 @@ export async function pdfErzeugen(b: Bestand, jetzt = new Date()): Promise<Uint8
   // Nach Einheit und nach Verlastung nebeneinander
   const halb = (BREITE - 20) / 2;
   const gruppenTabelle = (titel: string, gruppen: Gruppe[], x0: number): void => {
-    const namen = Math.max(80, halb - typen.length * 50 - 2 * 48);
+    const sp = Math.min(50, Math.max(36, (halb - 80 - 2 * 48) / Math.max(1, typen.length)));
+    const namen = Math.max(80, halb - typen.length * sp - 2 * 48);
     r.tabelle(
       [
         { titel, breite: namen },
-        ...typen.map((t): Spalte => ({ titel: t, breite: 50, rechts: true })),
+        ...typen.map((t): Spalte => ({ titel: t, breite: sp, rechts: true })),
         { titel: 'Überfällig', breite: 48, rechts: true },
         { titel: 'Bald fällig', breite: 48, rechts: true },
       ],
@@ -310,6 +313,7 @@ export async function pdfErzeugen(b: Bestand, jetzt = new Date()): Promise<Uint8
   // ---------- Geräte und Zubehör (wie Blatt „Übersicht TZ HRT & Zubehör“) ----------
   r.neueSeite();
   r.ueberschrift('Geräte und Zubehör', 13);
+  r.absatz(`Legende Typ: ${LEGENDE_TEXT}.`);
   const saetze = [...aktive(b)].sort(nachNr);
   const zeilen: Wert[][] = [];
   const ersteZeile = new Set<number>();
@@ -358,11 +362,12 @@ export async function pdfErzeugen(b: Bestand, jetzt = new Date()): Promise<Uint8
       [
         { titel: 'Lfd.-Nr.', breite: 40, rechts: true },
         { titel: 'Name', breite: 80 },
+        { titel: 'Typ', breite: 44 },
         { titel: 'SN', breite: 90 },
         { titel: 'ISSI', breite: 60 },
         { titel: 'Zuordnung Einheit', breite: 70 },
         { titel: 'Aktuelle Verlastung', breite: 100 },
-        { titel: 'Programmierstand', breite: 140 },
+        { titel: 'Programmierstand', breite: 96 },
         { titel: 'Programmiert am', breite: 62 },
         { titel: 'Programmiert von', breite: 70 },
         { titel: 'Status', breite: BREITE - 712 },
@@ -372,6 +377,7 @@ export async function pdfErzeugen(b: Bestand, jetzt = new Date()): Promise<Uint8
         return [
           zahlText(a.satz.nr),
           a.satz.name,
+          g?.typ ?? '',
           g?.sn ?? '',
           g?.issi ?? '',
           a.satz.einheit,
