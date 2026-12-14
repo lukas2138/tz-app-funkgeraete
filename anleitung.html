@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anleitung – Funkgeräte</title>
+  <meta name="theme-color" content="#003399">
+  <script>try{var t=localStorage.getItem('tz-thema');if(t==='hell'||t==='dunkel')document.documentElement.dataset.thema=t}catch(e){}</script>
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/src/style.css">
+  <script type="module" src="/src/thema.ts"></script>
+</head>
+<body class="anleitung-druck">
+  <!--
+    PFLEGEHINWEIS: Diese Anleitung beschreibt den aktuellen Stand der App.
+    Bei JEDER Änderung an Funktionen, Bedienung, Knöpfen, Texten, Auswertung, PDF-/Excel-Ausgabe, Speicherung oder Weitergabe
+    ist diese Datei im selben Commit mit anzupassen (siehe CLAUDE.md). test/anleitung.test.ts prüft die Knöpfe.
+  -->
+  <header class="kopf">
+    <a class="knopf-start" href="./">←&nbsp;Zur App</a>
+    <a class="knopf-start nur-breit" href="https://lukas2138.github.io/tz-app-startseite/">Alle Apps</a>
+    <h1>Anleitung</h1>
+    <span style="margin-left:auto"></span>
+    <button class="knopf-start" id="btn-thema" type="button"><span class="thema-symbol" data-thema-symbol></span><span class="nur-breit">&nbsp;Darstellung: <span data-thema-text>Automatisch</span></span></button>
+    <button class="knopf-start" onclick="window.print()">⎙<span class="nur-breit">&nbsp;Drucken</span></button>
+  </header>
+
+  <main class="textseite anleitung">
+    <section class="karte">
+      <h2>Inhalt</h2>
+      <ol class="inhalt">
+        <li><a href="#ueberblick">Überblick</a></li>
+        <li><a href="#beginnen">Beginnen: Bestand anlegen oder Excel übernehmen</a></li>
+        <li><a href="#uebersicht">Übersicht</a></li>
+        <li><a href="#geraete">Geräte: erfassen, finden, ändern</a></li>
+        <li><a href="#umsetzen">Umsetzen: Zuordnung und Verlastung ändern</a></li>
+        <li><a href="#programmierung">Programmierung: Programmierstände und Programmierung je Gerät</a></li>
+        <li><a href="#pruefung">Prüftermine</a></li>
+        <li><a href="#verlauf">Verlauf</a></li>
+        <li><a href="#einstellungen">Einstellungen</a></li>
+        <li><a href="#speichern">Speicherung: Browser und Ordner auf dem PC</a></li>
+        <li><a href="#weitergabe">Weitergeben: PDF, Excel, App-Datei, Link &amp; QR-Code</a></li>
+        <li><a href="#empfangen">Empfangen und Zusammenführen</a></li>
+        <li><a href="#liste">Mehrere Bestände, Löschen</a></li>
+        <li><a href="#darstellung">Darstellung hell/dunkel</a></li>
+        <li><a href="#wichtig">Wichtig zu wissen</a></li>
+      </ol>
+    </section>
+
+    <section class="karte" id="ueberblick">
+      <h2>1. Überblick</h2>
+      <p>Die App überwacht die <strong>Funkgeräte (HRT) und ihr Zubehör</strong> (Akkus, Ladeschalen …): welcher Einheit sie
+        zugeordnet sind, wo sie verlastet sind, wann der nächste Prüftermin ist und mit welchem Programmierstand sie programmiert
+        sind. Inhalte und Spalten entsprechen der bisher genutzten Excel-Vorlage „Übersicht_HRT_TZ_2026.xlsx“ (Blätter
+        „Übersicht TZ HRT &amp; Zubehör“ und „Programmierung HRT“). Dazu kommen die Programmierung je Gerät und ein Verlauf aller
+        Umsetzungen und Programmierungen.</p>
+      <ul>
+        <li>Alle Daten bleiben <strong>lokal auf dem Gerät</strong> im Browser – kein Login, kein Server. Zusätzlich kann jeder
+          Bestand automatisch in einen <strong>Ordner auf dem PC</strong> gespeichert werden (siehe <a href="#speichern">Speicherung</a>).</li>
+        <li>Prüftermine werden zum heutigen Datum bewertet (Anzeige oben bei <strong>„Stand“</strong>).</li>
+        <li>Die App ist unter <strong>https://funkgeraete.tz-lehrte.de/</strong> erreichbar, funktioniert nach dem ersten Aufruf
+          auch <strong>ohne Internet</strong> und lässt sich über das Browser-Menü („Zum Startbildschirm hinzufügen“ bzw.
+          „App installieren“) wie eine App installieren.</li>
+      </ul>
+    </section>
+
+    <section class="karte" id="beginnen">
+      <h2>2. Beginnen: Bestand anlegen oder Excel übernehmen</h2>
+      <p>Ein <strong>Bestand</strong> entspricht einer Excel-Datei der Vorlage: alle Geräte mit Zubehör, die Programmierstände und
+        die Einstellungen.</p>
+      <h3>Bisherige Excel-Vorlage übernehmen</h3>
+      <ol>
+        <li>Links (auf dem Handy über <strong>☰</strong>) <strong>„⤒ Excel einlesen“</strong> tippen.</li>
+        <li>Die Datei <code>Übersicht_HRT_TZ_2026.xlsx</code> wählen.</li>
+        <li>Die App legt einen neuen Bestand an:
+          <ul>
+            <li>aus dem Blatt „Übersicht TZ HRT &amp; Zubehör“ je <em>Lfd.-Nr.</em> ein Gerät mit allen Zeilen darunter (HRT, Akkus,
+              Ladeschale). Die Spalten werden über die Kopfzeile erkannt; „-“ gilt als leer. Formeln wie <code>=G6</code> (THWin SaNr.
+              der Ladeschale) werden aufgelöst.</li>
+            <li>aus jedem Blatt mit den Spalten „Rufgruppe“ und „Modus“ (z. B. „Programmierung HRT“) ein
+              <a href="#programmierung">Programmierstand</a> mit den Favoriten-Ordnern. Gibt es genau einen, wird er zum
+              <strong>Soll-Stand</strong>.</li>
+            <li>die Auswahllisten <em>Zuordnung Einheit</em>, <em>Aktuelle Verlastung</em> und <em>Typ</em> aus den vorkommenden Werten.</li>
+          </ul>
+        </li>
+        <li>Oben bei <strong>„Bestand“</strong> die Bezeichnung anpassen, z. B. „TZ Lehrte – HRT 2026“.</li>
+      </ol>
+      <p class="hinweis">Die Vorlage enthält nicht, mit welchem Stand die einzelnen Geräte programmiert sind – nach dem Einlesen stehen
+        die Funkgeräte deshalb bei „Programmierung: Keine Angabe“. Mit <a href="#programmierung">„⚙ Programmierung eintragen“</a>
+        lässt sich das für alle auf einmal nachtragen. Auch Excel-Dateien, die die App selbst erzeugt hat, lassen sich so wieder
+        einlesen (dann einschließlich Programmierung je Gerät, Verlauf und Einstellungen).</p>
+      <h3>Neu beginnen</h3>
+      <p>Oben rechts <strong>„+ Neuer Bestand“</strong> tippen (beim ersten Start ist schon ein leerer Bestand offen), eine
+        Bezeichnung eintragen und unter <a href="#geraete">„Geräte“</a> Geräte anlegen. Die Auswahllisten sind mit den Werten der
+        Vorlage vorbelegt. Rufgruppen, Seriennummern und ISSI sind nicht vorbelegt.</p>
+    </section>
+
+    <section class="karte" id="uebersicht">
+      <h2>3. Übersicht</h2>
+      <ul>
+        <li><strong>Gesamtbestand</strong> als Kacheln: Funkgeräte (HRT), Prüftermin überfällig, Prüftermin bald fällig,
+          Programmierung abweichend und Programmierung ohne Angabe. Darunter die Anzahl je Typ.</li>
+        <li>Haben Geräte keine oder eine nicht in den Einstellungen geführte Einheit, erscheint ein Warnhinweis.</li>
+        <li><strong>Nach Zuordnung Einheit</strong> und <strong>Nach aktueller Verlastung</strong>: Anzahl je Typ, fällige
+          Prüftermine und Funkgeräte, die nicht auf dem Soll-Stand sind. Ein „!“ markiert Werte, die nicht in den Einstellungen stehen.</li>
+        <li><strong>Verteilung der Funkgeräte</strong>: je Einheit und Verlastung die Namen der Geräte.</li>
+        <li><strong>Fällige Prüftermine</strong>: alle überfälligen und bald fälligen Termine, früheste zuerst.</li>
+      </ul>
+      <p>Ein Tipp auf eine <strong>Kachel</strong>, eine <strong>Einheit</strong> oder eine <strong>Verlastung</strong> öffnet die
+        Geräteliste passend gefiltert. Ein Tipp auf einen Namen oder eine Zeile der fälligen Prüftermine öffnet das Gerät.</p>
+    </section>
+
+    <section class="karte" id="geraete">
+      <h2>4. Geräte: erfassen, finden, ändern</h2>
+      <p>Der Reiter <strong>„Geräte“</strong> listet alle Geräte (Zahl in Klammern). Ein Gerät entspricht einer <em>Lfd.-Nr.</em>
+        der Vorlage: das Funkgerät (Typ „HRT“) mit seinem Zubehör.</p>
+      <h3>Filtern und Sortieren</h3>
+      <p>Über <em>Einheit</em>, <em>Verlastung</em>, <em>Prüftermin</em> (Überfällig, Bald fällig, OK, ohne Prüftermin – es zählt
+        jedes Teil des Geräts), <em>Programmierung</em> (Soll-Stand, Abweichend, Programmiert, Keine Angabe) und <em>Suchen</em>
+        (Name, Lfd.-Nr., SN, ISSI, THWin SaNr., Bezeichnung, Bemerkung …) eingrenzen. <em>Sortierung</em>: nach Lfd.-Nr., nach Name,
+        nach Einheit (Reihenfolge der Einstellungen) oder nach Prüftermin.</p>
+      <h3>Gerät anlegen oder ändern</h3>
+      <ol>
+        <li><strong>„+ Gerät“</strong> tippen bzw. eine Zeile antippen. Die nächste freie Lfd.-Nr. ist vorbelegt; ist nach Einheit
+          oder Verlastung gefiltert, sind diese schon eingetragen. Ein neues Gerät hat wie in der Vorlage die Zeilen HRT, Akku,
+          Akku, Ladeschale.</li>
+        <li>Oben: <em>Lfd.-Nr.</em>, <em>Name</em> (z. B. OLEH-200), <em>Zuordnung Einheit</em>, <em>Aktuelle Verlastung</em>.</li>
+        <li>Tabelle <em>Funkgerät und Zubehör</em>: je Zeile <em>Typ</em>, <em>Bezeichnung</em> (bereits verwendete werden
+          vorgeschlagen), <em>SN</em>, <em>ISSI</em>, <em>THWin SaNr.</em>, <em>Handsprechgarnitur</em> (Ja/Nein/–) und
+          <em>nächster Prüftermin</em>. Mit <strong>„+ Teil“</strong> eine Zeile ergänzen, mit ▲ nach oben schieben, mit ✕ entfernen.</li>
+        <li><em>Bemerkung</em> nach Bedarf. Unten zeigt die App die aktuelle Programmierung und den nächsten Prüftermin des Geräts.</li>
+        <li><strong>„Speichern“</strong>. Ist die Lfd.-Nr. schon vergeben, weist die App darauf hin.</li>
+      </ol>
+      <ul>
+        <li>Wird bei einem vorhandenen Gerät <em>Zuordnung Einheit</em> oder <em>Aktuelle Verlastung</em> geändert, vermerkt die App
+          das beim Speichern als <a href="#umsetzen">Umsetzung</a> mit dem heutigen Datum im Verlauf (Bemerkung „im Gerät geändert“).</li>
+        <li><strong>„⧉ Kopie anlegen“</strong>: neues Gerät mit demselben Aufbau (Typen, Bezeichnungen, Handsprechgarnitur,
+          Prüftermine, Einheit und Verlastung) und der nächsten Lfd.-Nr. – Name, SN, ISSI und THWin SaNr. sind leer.</li>
+        <li><strong>„Gerät löschen“</strong> (zweimal tippen zum Bestätigen) entfernt das Gerät. Das Löschen wird beim Weitergeben
+          und Zusammenführen mit übertragen.</li>
+        <li>Aus dem Gerät heraus führen <strong>„⇄ Umsetzen“</strong> und <strong>„⚙ Programmierung eintragen“</strong> direkt zu
+          den Abschnitten <a href="#umsetzen">5</a> und <a href="#programmierung">6</a>.</li>
+      </ul>
+    </section>
+
+    <section class="karte" id="umsetzen">
+      <h2>5. Umsetzen: Zuordnung und Verlastung ändern</h2>
+      <ol>
+        <li>Unter „Geräte“ die betroffenen Geräte über die Kästchen auswählen (oder ein Gerät öffnen) und
+          <strong>„⇄ Umsetzen“</strong> tippen.</li>
+        <li><em>Neue Zuordnung Einheit</em> und/oder <em>Neue Verlastung</em> wählen („– unverändert –“ lässt den bisherigen Wert).</li>
+        <li><em>Datum der Umsetzung</em> (vorbelegt: heute, nicht in der Zukunft), <em>Durchgeführt von</em> (wird für das nächste Mal
+          gemerkt) und optional eine <em>Bemerkung</em> eintragen, dann <strong>„Eintragen“</strong>.</li>
+      </ol>
+      <p>Die neue Zuordnung wird bei den Geräten eingetragen und im <a href="#verlauf">Verlauf</a> mit vorher und nachher vermerkt.
+        Geräte, die bereits so zugeordnet sind, bleiben unberührt. Liegt das Datum vor der letzten vermerkten Umsetzung eines Geräts,
+        wird die Umsetzung dort nur im Verlauf nachgetragen und die aktuelle Zuordnung bleibt.</p>
+    </section>
+
+    <section class="karte" id="programmierung">
+      <h2>6. Programmierung: Programmierstände und Programmierung je Gerät</h2>
+      <h3>Programmierstände pflegen</h3>
+      <p>Der Reiter <strong>„Programmierung“</strong> zeigt alle Programmierstände. Ein Programmierstand entspricht dem Blatt
+        „Programmierung HRT“ der Vorlage: Favoriten-Ordner (z. B. Favoriten_1 bis Favoriten_3) mit je einer Liste aus
+        <em>Rufgruppe</em> und <em>Modus</em> (TMO oder DMO).</p>
+      <ul>
+        <li><strong>„+ Programmierstand“</strong> legt einen neuen Stand an (Bezeichnung und Bemerkung, z. B. Codeplug-Version, eintragen).</li>
+        <li><strong>„+ Favoriten-Ordner“</strong> ergänzt einen Ordner; Ordnername direkt ändern, mit ◀ nach vorn schieben, mit ✕ entfernen.</li>
+        <li><strong>„+ Rufgruppe“</strong> ergänzt eine Zeile im Ordner; Rufgruppe eintippen und Modus wählen, mit ▲ nach oben, mit ✕ entfernen.</li>
+        <li><strong>Soll-Stand</strong>: der Stand, den die Funkgeräte haben sollen. Es gibt höchstens einen; der erste angelegte
+          Stand wird automatisch Soll-Stand.</li>
+        <li><strong>„⧉ Als neuen Stand kopieren“</strong>: neuer Stand mit denselben Ordnern und Rufgruppen – praktisch für eine neue
+          Fassung der Programmierung. Danach anpassen und als Soll-Stand wählen.</li>
+        <li><strong>„Stand entfernen“</strong> geht nur, wenn kein Funkgerät diesen Stand als aktuelle Programmierung hat. Einträge im
+          Verlauf behalten den Namen des Stands.</li>
+      </ul>
+      <p>Unten zeigt <strong>„Stand der Funkgeräte“</strong> die Anzahl je Programmierstand und listet alle Funkgeräte, die nicht auf
+        dem Soll-Stand sind.</p>
+      <h3>Programmierung je Gerät eintragen</h3>
+      <ol>
+        <li>Unter „Geräte“ die programmierten Geräte auswählen (oder ein Gerät öffnen) und <strong>„⚙ Programmierung eintragen“</strong>
+          tippen.</li>
+        <li><em>Programmierstand</em> wählen (der Soll-Stand steht oben), <em>Datum der Programmierung</em>, <em>Programmiert von</em>
+          und optional eine <em>Bemerkung</em> eintragen, dann <strong>„Eintragen“</strong>.</li>
+      </ol>
+      <p>Eingetragen wird nur bei Geräten mit einem Teil vom Typ „HRT“. Der Stand wird als aktuelle Programmierung übernommen, wenn das
+        Datum nicht älter ist als die bisher eingetragene; in jedem Fall steht die Programmierung im Verlauf.</p>
+      <h3>Status der Programmierung</h3>
+      <ul>
+        <li><span class="st st-ok">Soll-Stand</span> – das Funkgerät hat den Soll-Stand.</li>
+        <li><span class="st st-bald">Abweichend</span> – das Funkgerät hat einen anderen Stand.</li>
+        <li><span class="st st-ok">Programmiert</span> – ein Stand ist eingetragen, aber kein Soll-Stand festgelegt.</li>
+        <li><span class="st st-fehlt">Keine Angabe</span> – für das Funkgerät ist noch keine Programmierung eingetragen.</li>
+      </ul>
+    </section>
+
+    <section class="karte" id="pruefung">
+      <h2>7. Prüftermine</h2>
+      <p>Jedes Teil hat wie in der Vorlage ein Feld <em>nächster Prüftermin</em> (in der Vorlage z. B. bei den Ladeschalen). Die App
+        bewertet jeden eingetragenen Termin zum heutigen Datum:</p>
+      <ul>
+        <li><span class="st st-ueber">Überfällig</span> – der Termin liegt vor heute.</li>
+        <li><span class="st st-bald">Bald fällig</span> – der Termin liegt höchstens so viele Tage in der Zukunft, wie unter
+          „Einstellungen → 4. Prüftermin“ als <em>Vorwarnzeit</em> eingetragen ist (Vorgabe: 30 Tage).</li>
+        <li><span class="st st-ok">OK</span> – der Termin liegt später.</li>
+        <li>Ohne Termin gibt es keinen Status.</li>
+      </ul>
+      <p>In der Geräteliste steht der früheste Termin aller Teile eines Geräts. Nach einer Prüfung das Gerät öffnen und beim Teil den
+        neuen <em>nächsten Prüftermin</em> eintragen.</p>
+    </section>
+
+    <section class="karte" id="verlauf">
+      <h2>8. Verlauf</h2>
+      <p>Jedes Gerät hat einen <strong>Verlauf</strong> (im Gerät unten aufklappen): alle Umsetzungen mit vorher/nachher und alle
+        Programmierungen, jeweils mit Datum, durchgeführt von, Bemerkung und Erfassungszeitpunkt. Der Verlauf wird nicht verändert –
+        Korrekturen als neuer Eintrag mit passendem Datum vornehmen. Im PDF und in Excel (Blatt „Verlauf“) steht der Verlauf aller
+        Geräte, neueste zuerst.</p>
+    </section>
+
+    <section class="karte" id="einstellungen">
+      <h2>9. Einstellungen</h2>
+      <ul>
+        <li><strong>1. Zuordnung Einheit</strong>, <strong>2. Aktuelle Verlastung</strong> und <strong>3. Typ</strong>: die
+          Auswahllisten. Neuen Eintrag ins Feld schreiben und <strong>„+ Einheit“</strong>, <strong>„+ Verlastung“</strong> bzw.
+          <strong>„+ Typ“</strong> tippen (oder Eingabetaste). Mit ▲ die Reihenfolge ändern (gilt auch für Übersicht und Sortierung).
+          Umbenennen ändert den Wert auch bei allen Geräten (ohne Eintrag im Verlauf). Entfernen (✕) geht nur, wenn der Eintrag nicht
+          verwendet wird. Der Typ „HRT“ kennzeichnet das Funkgerät und ist fest.</li>
+        <li><strong>4. Prüftermin</strong>: <em>Vorwarnzeit [Tage]</em> für „Bald fällig“; 0 = keine Vorwarnung.</li>
+      </ul>
+    </section>
+
+    <section class="karte" id="speichern">
+      <h2>10. Speicherung: Browser und Ordner auf dem PC</h2>
+      <h3>Im Browser</h3>
+      <p>Jede Änderung wird sofort im Browser gespeichert. Die App bittet den Browser, die Daten dauerhaft zu behalten; links unter
+        „Speicherung“ steht, ob er das zugesagt hat. <strong>„⤓ Alle als Datei sichern“</strong> speichert alle Bestände in eine
+        App-Datei (Endung <code>.funkgeraete.json</code>).</p>
+      <h3>In einem Ordner auf dem PC (Chrome und Edge am PC)</h3>
+      <ol>
+        <li>Links <strong>„📁 Ordner wählen“</strong> tippen und einen Ordner wählen (auch ein Netzlaufwerk oder ein
+          synchronisierter Ordner, den mehrere PCs nutzen).</li>
+        <li>Ab dann schreibt die App jeden Bestand nach jeder Änderung als App-Datei <code>Funkgeraete &lt;Bezeichnung&gt;.funkgeraete.json</code>
+          in den Ordner.</li>
+        <li>Beim Start und beim Zurückkehren in die App werden die Dateien im Ordner eingelesen und mit dem Browser
+          <a href="#empfangen">zusammengeführt</a>; <strong>„⟳ Mit Ordner abgleichen“</strong> macht das sofort.</li>
+        <li>Nach einem Neustart des Browsers muss der Zugriff ggf. mit <strong>„📁 Ordner wieder verbinden“</strong> erneut erlaubt
+          werden. <strong>„Ordner trennen“</strong> beendet die Ablage; die Dateien bleiben im Ordner.</li>
+      </ol>
+    </section>
+
+    <section class="karte" id="weitergabe">
+      <h2>11. Weitergeben: PDF, Excel, App-Datei, Link &amp; QR-Code</h2>
+      <p>Die Knöpfe unten unter jedem Reiter gelten für den ganzen Bestand:</p>
+      <ul>
+        <li><strong>„⤓ PDF“</strong>: Bericht A4 quer – Gesamtbestand, nach Einheit und Verlastung, fällige Prüftermine,
+          Programmierstände mit Anzahl; danach „Geräte und Zubehör“ wie das Blatt der Vorlage, „Programmierung je Funkgerät“, je
+          Programmierstand die Favoriten-Ordner und der Verlauf. Die PDF enthält zusätzlich alle Daten (Datei
+          <code>tz-funkgeraete.json</code>) und lässt sich in der App wieder einlesen. <strong>„⎙ Drucken“</strong> öffnet die PDF
+          zum Drucken, <strong>„↗ PDF teilen …“</strong> (Handy/Tablet) gibt sie über das Teilen-Menü weiter.</li>
+        <li><strong>„⤓ Excel“</strong>: Datei im Aufbau der Vorlage – Blatt „Übersicht TZ HRT &amp; Zubehör“ (Spalten A–K wie
+          bisher, Lfd.-Nr. über die Zeilen eines Geräts verbunden, „-“ für leere Zellen, fällige Prüftermine farbig; rechts ergänzt:
+          Bemerkung, Programmierstand, Programmiert am, Programmiert von), je Programmierstand ein Blatt wie „Programmierung HRT“,
+          dazu die Blätter „Verlauf“ und „Einstellungen“.</li>
+        <li><strong>„⤓ App-Datei“</strong> bzw. <strong>„↗ App-Datei teilen …“</strong>: vollständige Daten mit Verlauf
+          (<code>.funkgeraete.json</code>) – zum Sichern und Weitergeben.</li>
+        <li><strong>„▦ Link &amp; QR-Code“</strong>: ein Link mit dem ganzen Bestand (mit Verlauf) zum <strong>„Link kopieren“</strong>
+          bzw. <strong>„Link teilen …“</strong> und QR-Codes (ohne Verlauf; ein großer Bestand wird auf mehrere Codes verteilt, mit
+          ‹ › blättern). <strong>„QR-Code als PNG“</strong> speichert den angezeigten Code, <strong>„QR-Codes als PDF“</strong> alle
+          Codes zum Ausdrucken. Link und QR-Code führen immer zu https://funkgeraete.tz-lehrte.de/; die Daten stehen hinter dem „#“
+          und gehen an keinen Server.</li>
+      </ul>
+    </section>
+
+    <section class="karte" id="empfangen">
+      <h2>12. Empfangen und Zusammenführen</h2>
+      <ul>
+        <li><strong>Link</strong> öffnen – der Bestand wird übernommen.</li>
+        <li><strong>„▦ QR-Code einlesen“</strong>: <strong>„📷 Kamera starten“</strong> und alle Codes nacheinander vor die Kamera
+          halten, oder <strong>„🖼 Foto/Bild wählen“</strong> (Foto, Screenshot, Scan). Am PC ohne Kamera:
+          <strong>„📱 Handy als Scanner“</strong> – den angezeigten Code mit dem Handy scannen; die App öffnet sich dort als
+          „Scanner für PC“, jeder damit gelesene Code kommt am PC an (<strong>„Verbindung beenden“</strong> bzw. auf dem Handy
+          <strong>„Beenden“</strong>). Mit <strong>„Übernehmen“</strong> abschließen.</li>
+        <li><strong>„⤒ Datei einlesen (PDF/App-Datei)“</strong>: PDF aus dieser App oder App-Datei wählen.</li>
+        <li><strong>„⤒ Excel einlesen“</strong>: legt immer einen <em>neuen</em> Bestand an (siehe <a href="#beginnen">Beginnen</a>).</li>
+      </ul>
+      <h3>Was beim Einlesen passiert</h3>
+      <p>Ist derselbe Bestand (gleiche interne Kennung) schon vorhanden, werden die Fassungen zusammengeführt: je Gerät und je
+        Programmierstand gilt die zuletzt geänderte Fassung, Verlaufseinträge beider Fassungen bleiben alle erhalten, Löschungen
+        werden übernommen, für die Einstellungen gilt die zuletzt geänderte Fassung. Es geht nichts verloren, was nur in einer
+        Fassung steht.</p>
+    </section>
+
+    <section class="karte" id="liste">
+      <h2>13. Mehrere Bestände, Löschen</h2>
+      <p>Links stehen alle Bestände auf diesem Gerät mit Anzahl der Funkgeräte und fälligen Prüfterminen; antippen öffnet sie.
+        <strong>„+ Neuer Bestand“</strong> legt einen weiteren an. <strong>„Vom Gerät löschen“</strong> entfernt den geöffneten
+        Bestand von diesem Gerät (vorher mit <strong>„⤓ App-Datei sichern“</strong> sichern); ist ein Ordner verbunden, wird auch
+        die Datei dort gelöscht.</p>
+    </section>
+
+    <section class="karte" id="darstellung">
+      <h2>14. Darstellung hell/dunkel</h2>
+      <p>Oben im Kopf schaltet der Knopf <strong>„Darstellung: Automatisch“</strong> (auf dem Handy nur das Symbol) bei jedem
+        Tippen weiter: <strong>Automatisch → Hell → Dunkel</strong> → Automatisch … „Automatisch“ übernimmt die Systemeinstellung.
+        Die Wahl bleibt auf dem Gerät gespeichert und gilt auch für Anleitung und Impressum. PDF, Excel und Ausdruck sind davon nicht betroffen.</p>
+    </section>
+
+    <section class="karte" id="wichtig">
+      <h2>15. Wichtig zu wissen</h2>
+      <ul>
+        <li>„Heute“ kommt von der Uhr des Geräts – sie sollte richtig gehen. Um Mitternacht bewertet die App die Prüftermine neu.</li>
+        <li>Die App prüft keine Inhalte auf Plausibilität (z. B. ob eine SN oder ISSI richtig ist) – sie übernimmt, was eingetragen ist.</li>
+        <li>Rufgruppen, ISSI und Seriennummern sind dienstliche Daten: Link, QR-Codes, PDF, Excel und App-Datei nur an Berechtigte
+          weitergeben.</li>
+        <li>Ohne Ordner liegen die Daten <strong>nur im Browser dieses Geräts</strong>. Im privaten Modus gehen sie beim Schließen
+          verloren.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="fuss">
+    <a href="./">Funkgeräte</a> ·
+    <a href="https://github.com/lukas2138/tz-app-funkgeraete" target="_blank" rel="noopener">Quellcode</a> ·
+    <a href="impressum.html">Impressum</a>
+  </footer>
+</body>
+</html>

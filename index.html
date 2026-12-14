@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Funkgeräte – TZ-App</title>
+  <meta name="description" content="Funkgeräte (HRT) und Zubehör überwachen: Zuordnung zu Einheiten, Verlastung, Prüftermine und Programmierung – Übersicht, Verlauf, PDF, Excel, App-Datei, Link und QR-Code. Daten bleiben lokal im Browser.">
+  <meta name="theme-color" content="#003399">
+  <script>try{var t=localStorage.getItem('tz-thema');if(t==='hell'||t==='dunkel')document.documentElement.dataset.thema=t}catch(e){}</script>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <script type="module" src="/src/main.ts"></script>
+</head>
+<body>
+  <header class="kopf">
+    <button class="nur-mobil knopf-flach" id="btn-liste" aria-label="Liste anzeigen">☰</button>
+    <a class="knopf-start" id="btn-apps" href="https://lukas2138.github.io/tz-app-startseite/" title="Zur Übersicht aller TZ-Apps">←&nbsp;<span class="nur-breit">Alle </span>Apps</a>
+    <a class="knopf-start" id="btn-anleitung" href="anleitung.html" title="Anleitung: Nutzung und Möglichkeiten der App"><span class="nur-breit">Anleitung</span><span class="nur-schmal">?</span></a>
+    <h1>Funkgeräte</h1>
+    <span class="kopf-hinweis" id="kopf-hinweis">Daten bleiben lokal auf diesem Gerät</span>
+    <button class="knopf-start" id="btn-thema" type="button"><span class="thema-symbol" data-thema-symbol></span><span class="nur-breit">&nbsp;Darstellung: <span data-thema-text>Automatisch</span></span></button>
+    <button class="knopf primaer" id="btn-neu"><span class="nur-breit">+ Neuer Bestand</span><span class="nur-schmal">+ Neu</span></button>
+  </header>
+
+  <div class="raster">
+    <aside class="liste" id="liste">
+      <h2>Bestände</h2>
+      <ul id="bestaende"></ul>
+      <div class="liste-aktionen">
+        <h3>Speicherung</h3>
+        <p class="hinweis" id="speicher-dauerhaft"></p>
+        <div id="ordner-bereich">
+          <p class="hinweis" id="ordner-status"></p>
+          <div class="start-sicherung">
+            <button class="knopf" id="btn-ordner" title="Ordner auf dem PC wählen, in den jeder Bestand nach jeder Änderung als App-Datei geschrieben wird">📁 Ordner wählen</button>
+            <button class="knopf" id="btn-ordner-erlauben" hidden title="Nach einem Neustart des Browsers den Zugriff auf den Ordner wieder erlauben">📁 Ordner wieder verbinden</button>
+            <button class="knopf" id="btn-ordner-abgleich" hidden title="Dateien im Ordner jetzt einlesen und zusammenführen">⟳ Mit Ordner abgleichen</button>
+            <button class="knopf-flach" id="btn-ordner-trennen" hidden>Ordner trennen</button>
+          </div>
+        </div>
+        <button class="knopf" id="btn-alle-sichern">⤓ Alle als Datei sichern</button>
+        <h3>Weitergabe empfangen</h3>
+        <button class="knopf" id="btn-qr-lesen">▦ QR-Code einlesen</button>
+        <label class="knopf">⤒ Datei einlesen (PDF/App-Datei)<input type="file" id="datei-import" accept="application/pdf,.pdf,application/json,.json,text/plain,.txt" hidden></label>
+        <label class="knopf" title="Bisherige Excel-Vorlage oder eine von der App erzeugte Excel-Datei als neuen Bestand übernehmen">⤒ Excel einlesen<input type="file" id="excel-import" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label>
+        <p class="hinweis">Ist derselbe Bestand schon vorhanden, werden die Fassungen zusammengeführt – je Gerät gilt die zuletzt geänderte, Verlaufseinträge bleiben alle erhalten.</p>
+      </div>
+    </aside>
+
+    <main class="editor" id="editor">
+      <section class="karte">
+        <div class="kopf-tabelle">
+          <label class="feld feld-breit">Bestand
+            <input id="f-name" autocomplete="off" placeholder="Bezeichnung, z. B. TZ Lehrte – HRT 2026">
+          </label>
+          <div class="feld feld-fest">Stand
+            <output id="f-stand" title="Prüftermine werden zum heutigen Datum bewertet">–</output>
+          </div>
+        </div>
+        <nav class="reiter" role="tablist">
+          <button class="reiter-knopf aktiv" data-reiter="uebersicht" role="tab">Übersicht</button>
+          <button class="reiter-knopf" data-reiter="geraete" role="tab">Geräte <span class="zahl" id="reiter-zahl"></span></button>
+          <button class="reiter-knopf" data-reiter="programmierung" role="tab">Programmierung</button>
+          <button class="reiter-knopf" data-reiter="einstellungen" role="tab">Einstellungen</button>
+        </nav>
+      </section>
+
+      <!-- Übersicht -->
+      <div class="ansicht" id="ansicht-uebersicht">
+        <section class="karte">
+          <div class="abschnitt-kopf"><h2>Gesamtbestand</h2></div>
+          <div class="kacheln" id="kacheln"></div>
+          <p class="warnung" id="ohne-einheit" hidden></p>
+          <p class="hinweis" id="kacheln-hinweis"></p>
+        </section>
+        <div class="zwei-spalten">
+          <section class="karte">
+            <h2>Nach Zuordnung Einheit</h2>
+            <div class="tabelle-rahmen"><table class="tabelle zahlen" id="tab-einheit"></table></div>
+          </section>
+          <section class="karte">
+            <h2>Nach aktueller Verlastung</h2>
+            <div class="tabelle-rahmen"><table class="tabelle zahlen" id="tab-verlastung"></table></div>
+          </section>
+        </div>
+        <section class="karte">
+          <h2>Verteilung der Funkgeräte</h2>
+          <p class="hinweis">Je Einheit und Verlastung die Namen der Funkgeräte. Name antippen öffnet das Gerät.</p>
+          <div class="tabelle-rahmen"><table class="tabelle" id="tab-verteilung"></table></div>
+        </section>
+        <section class="karte">
+          <h2>Fällige Prüftermine</h2>
+          <p class="hinweis" id="faellig-hinweis"></p>
+          <div class="tabelle-rahmen"><table class="tabelle" id="tab-faellig"></table></div>
+        </section>
+      </div>
+
+      <!-- Geräte -->
+      <div class="ansicht" id="ansicht-geraete" hidden>
+        <section class="karte">
+          <div class="abschnitt-kopf">
+            <h2>Funkgeräte und Zubehör</h2>
+            <div class="aktionen">
+              <button class="knopf primaer" id="btn-satz-neu">+ Gerät</button>
+              <button class="knopf" id="btn-umsetzen" disabled title="Die ausgewählten Geräte einer anderen Einheit bzw. Verlastung zuordnen">⇄ Umsetzen</button>
+              <button class="knopf" id="btn-programmieren" disabled title="Für die ausgewählten Geräte eine durchgeführte Programmierung eintragen">⚙ Programmierung eintragen</button>
+            </div>
+          </div>
+          <div class="filter">
+            <label class="feld">Einheit<select id="flt-einheit"></select></label>
+            <label class="feld">Verlastung<select id="flt-verlastung"></select></label>
+            <label class="feld">Prüftermin<select id="flt-pruef"></select></label>
+            <label class="feld">Programmierung<select id="flt-prog"></select></label>
+            <label class="feld">Sortierung<select id="flt-sortierung">
+              <option value="nr">nach Lfd.-Nr.</option>
+              <option value="name">nach Name</option>
+              <option value="einheit">nach Einheit</option>
+              <option value="pruef">nach Prüftermin</option>
+            </select></label>
+            <label class="feld feld-breit">Suchen<input id="flt-suche" type="search" placeholder="Name, SN, ISSI, THWin SaNr., Bemerkung …" autocomplete="off"></label>
+          </div>
+          <p class="hinweis" id="geraete-info"></p>
+          <div class="tabelle-rahmen">
+            <table class="tabelle bestand-tabelle">
+              <thead>
+                <tr>
+                  <th class="sp-wahl"><input type="checkbox" id="alle-waehlen" aria-label="Alle angezeigten auswählen"></th>
+                  <th class="rechts">Lfd.-Nr.</th><th>Name</th><th>Funkgerät / SN</th><th class="nur-breit-zelle">ISSI</th><th>Einheit</th><th>Verlastung</th>
+                  <th class="nur-breit-zelle">Zubehör</th><th>Programmierung</th><th>Nächster Prüftermin</th>
+                </tr>
+              </thead>
+              <tbody id="saetze"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- Programmierung -->
+      <div class="ansicht" id="ansicht-programmierung" hidden>
+        <section class="karte">
+          <div class="abschnitt-kopf">
+            <h2>Programmierstände</h2>
+            <div class="aktionen">
+              <button class="knopf primaer" id="btn-stand-neu">+ Programmierstand</button>
+            </div>
+          </div>
+          <p class="hinweis">Ein Programmierstand entspricht dem Blatt „Programmierung HRT“: Favoriten-Ordner mit Rufgruppe und Modus. Der <strong>Soll-Stand</strong> ist der Stand, den alle Funkgeräte haben sollen – Geräte mit einem anderen Stand gelten als „Abweichend“.</p>
+          <div id="staende"></div>
+        </section>
+        <section class="karte">
+          <h2>Stand der Funkgeräte</h2>
+          <div class="tabelle-rahmen"><table class="tabelle zahlen" id="tab-stand"></table></div>
+          <h3 class="abstand">Nicht auf dem Soll-Stand</h3>
+          <div class="tabelle-rahmen"><table class="tabelle" id="tab-abweichend"></table></div>
+        </section>
+      </div>
+
+      <!-- Einstellungen -->
+      <div class="ansicht" id="ansicht-einstellungen" hidden>
+        <section class="karte">
+          <h2>1. Zuordnung Einheit</h2>
+          <ul class="einheiten-liste" data-liste="einheiten" id="liste-einheiten"></ul>
+          <div class="feldreihe">
+            <label class="feld">Neue Einheit<input data-neu="einheiten" autocomplete="off" placeholder="z. B. TZ-FGr E"></label>
+            <button class="knopf" data-hinzu="einheiten">+ Einheit</button>
+          </div>
+          <p class="hinweis">Wird eine Einheit umbenannt, ändert sich die Zuordnung auch bei allen ihren Geräten (ohne Eintrag im Verlauf).</p>
+        </section>
+        <section class="karte">
+          <h2>2. Aktuelle Verlastung</h2>
+          <ul class="einheiten-liste" data-liste="verlastungen" id="liste-verlastungen"></ul>
+          <div class="feldreihe">
+            <label class="feld">Neue Verlastung<input data-neu="verlastungen" autocomplete="off" placeholder="z. B. LKW-K 9t"></label>
+            <button class="knopf" data-hinzu="verlastungen">+ Verlastung</button>
+          </div>
+          <p class="hinweis">Fahrzeuge, Räume oder Lagerorte. Umbenennen ändert die Verlastung auch bei allen Geräten.</p>
+        </section>
+        <section class="karte">
+          <h2>3. Typ</h2>
+          <ul class="einheiten-liste" data-liste="typen" id="liste-typen"></ul>
+          <div class="feldreihe">
+            <label class="feld">Neuer Typ<input data-neu="typen" autocomplete="off" placeholder="z. B. Fahrzeughalterung"></label>
+            <button class="knopf" data-hinzu="typen">+ Typ</button>
+          </div>
+          <p class="hinweis">Auswahl für die Spalte „Typ“. Als Funkgerät zählt der Typ „HRT“ (er lässt sich deshalb nicht umbenennen oder entfernen).</p>
+        </section>
+        <section class="karte">
+          <h2>4. Prüftermin</h2>
+          <div class="feldreihe">
+            <label class="feld">Vorwarnzeit [Tage]<input id="e-vorwarn" type="number" min="0" step="1"></label>
+          </div>
+          <p class="hinweis">Ein Prüftermin gilt als <strong>Bald fällig</strong>, wenn er höchstens so viele Tage in der Zukunft liegt, und als <strong>Überfällig</strong>, wenn er vor heute liegt. 0 = keine Vorwarnung.</p>
+        </section>
+      </div>
+
+      <section class="karte aktionen">
+        <button class="knopf primaer" id="btn-pdf">⤓ PDF</button>
+        <button class="knopf" id="btn-drucken">⎙ Drucken</button>
+        <button class="knopf" id="btn-pdf-teilen" hidden>↗ PDF teilen …</button>
+        <button class="knopf" id="btn-excel">⤓ Excel</button>
+        <button class="knopf" id="btn-datei">⤓ App-Datei</button>
+        <button class="knopf" id="btn-datei-teilen" hidden>↗ App-Datei teilen …</button>
+        <button class="knopf" id="btn-teilen">▦ Link &amp; QR-Code</button>
+        <span class="trenner"></span>
+        <button class="knopf gefahr" id="btn-loeschen">Vom Gerät löschen</button>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="dlg-satz" class="dialog dialog-breit">
+    <form method="dialog" class="dialog-kopf">
+      <h2 id="satz-titel">Gerät</h2>
+      <button class="knopf-flach" value="abbruch" aria-label="Schließen">✕</button>
+    </form>
+    <div class="feldreihe">
+      <label class="feld feld-schmal">Lfd.-Nr.<input id="s-nr" type="number" min="1" step="1"></label>
+      <label class="feld feld-breit">Name<input id="s-name" autocomplete="off" placeholder="z. B. OLEH-200"></label>
+      <label class="feld">Zuordnung Einheit<select id="s-einheit"></select></label>
+      <label class="feld">Aktuelle Verlastung<select id="s-verlastung"></select></label>
+    </div>
+    <p class="hinweis" id="s-umsetz-hinweis"></p>
+    <h3>Funkgerät und Zubehör</h3>
+    <div class="tabelle-rahmen">
+      <table class="tabelle eingabe-tabelle teile-tabelle">
+        <thead><tr><th>Typ</th><th>Bezeichnung</th><th>SN</th><th>ISSI</th><th>THWin SaNr.</th><th>Handsprechgarnitur</th><th>nächster Prüftermin</th><th></th></tr></thead>
+        <tbody id="s-teile"></tbody>
+      </table>
+    </div>
+    <div class="aktionen abstand">
+      <button class="knopf" id="s-teil-neu">+ Teil</button>
+    </div>
+    <datalist id="bezeichnungen"></datalist>
+    <div class="feldreihe abstand">
+      <label class="feld feld-breit">Bemerkung<input id="s-bemerkung" autocomplete="off"></label>
+    </div>
+    <div class="berechnet" id="s-berechnet"></div>
+    <details class="verlauf" id="s-verlauf-box" hidden>
+      <summary>Verlauf <span id="s-verlauf-zahl"></span></summary>
+      <ul id="s-verlauf"></ul>
+    </details>
+    <div class="aktionen dialog-fuss">
+      <button class="knopf gefahr" id="satz-loeschen">Gerät löschen</button>
+      <button class="knopf" id="satz-kopie" title="Neues Gerät mit demselben Aufbau (Typen und Bezeichnungen, ohne SN, ISSI und THWin SaNr.) anlegen">⧉ Kopie anlegen</button>
+      <button class="knopf" id="satz-umsetzen">⇄ Umsetzen</button>
+      <button class="knopf" id="satz-programmieren">⚙ Programmierung eintragen</button>
+      <span class="trenner"></span>
+      <button class="knopf" id="satz-abbrechen">Abbrechen</button>
+      <button class="knopf primaer" id="satz-ok">Speichern</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-umsetzen" class="dialog dialog-schmal">
+    <form method="dialog" class="dialog-kopf">
+      <h2>Umsetzen</h2>
+      <button class="knopf-flach" value="abbruch" aria-label="Schließen">✕</button>
+    </form>
+    <p class="hinweis" id="u-umfang"></p>
+    <label class="feld">Neue Zuordnung Einheit<select id="u-einheit"></select></label>
+    <label class="feld">Neue Verlastung<select id="u-verlastung"></select></label>
+    <label class="feld">Datum der Umsetzung<input id="u-datum" type="date"></label>
+    <label class="feld">Durchgeführt von<input id="u-von" autocomplete="name"></label>
+    <label class="feld">Bemerkung (optional)<input id="u-bemerkung" autocomplete="off" placeholder="z. B. Tausch wegen Defekt"></label>
+    <p class="hinweis">Die neue Zuordnung wird bei den Geräten eingetragen und mit vorher/nachher im Verlauf vermerkt. Liegt das Datum vor der letzten vermerkten Umsetzung eines Geräts, wird es dort nur im Verlauf nachgetragen.</p>
+    <div class="aktionen dialog-fuss">
+      <button class="knopf" id="u-abbrechen">Abbrechen</button>
+      <button class="knopf primaer" id="u-ok">Eintragen</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-programmieren" class="dialog dialog-schmal">
+    <form method="dialog" class="dialog-kopf">
+      <h2>Programmierung eintragen</h2>
+      <button class="knopf-flach" value="abbruch" aria-label="Schließen">✕</button>
+    </form>
+    <p class="hinweis" id="pr-umfang"></p>
+    <label class="feld">Programmierstand<select id="pr-stand"></select></label>
+    <label class="feld">Datum der Programmierung<input id="pr-datum" type="date"></label>
+    <label class="feld">Programmiert von<input id="pr-von" autocomplete="name"></label>
+    <label class="feld">Bemerkung (optional)<input id="pr-bemerkung" autocomplete="off"></label>
+    <p class="hinweis">Der Stand wird beim Gerät als aktuelle Programmierung eingetragen (nur, wenn das Datum nicht älter ist als die bisherige) und im Verlauf vermerkt.</p>
+    <div class="aktionen dialog-fuss">
+      <button class="knopf" id="pr-abbrechen">Abbrechen</button>
+      <button class="knopf primaer" id="pr-ok">Eintragen</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-teilen" class="dialog dialog-schmal">
+    <form method="dialog" class="dialog-kopf">
+      <h2>Link &amp; QR-Code</h2>
+      <button class="knopf-flach" value="abbruch" aria-label="Schließen">✕</button>
+    </form>
+    <p class="hinweis">Wer den Link öffnet oder die QR-Codes einliest, bekommt den Bestand auf sein Gerät und kann ihn dort weiterführen. Die Daten stehen hinter dem „#“ und werden nicht an einen Server übertragen.</p>
+    <p class="hinweis" id="teilen-umfang"></p>
+    <div class="qr" id="qr"></div>
+    <div class="blaettern" id="qr-blaettern">
+      <button class="knopf" id="qr-zurueck" aria-label="vorheriger Code">‹</button>
+      <span id="qr-stand"></span>
+      <button class="knopf" id="qr-weiter" aria-label="nächster Code">›</button>
+    </div>
+    <textarea id="link" rows="3" readonly></textarea>
+    <div class="aktionen">
+      <button class="knopf primaer" id="btn-link-kopieren">Link kopieren</button>
+      <button class="knopf" id="btn-link-teilen" hidden>Link teilen …</button>
+      <button class="knopf" id="btn-qr-png">QR-Code als PNG</button>
+      <button class="knopf" id="btn-qr-pdf">QR-Codes als PDF</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-loeschen" class="dialog dialog-schmal">
+    <form method="dialog" class="dialog-kopf">
+      <h2>Vom Gerät löschen</h2>
+      <button class="knopf-flach" value="abbruch" aria-label="Schließen">✕</button>
+    </form>
+    <p>Der Bestand „<strong id="loeschen-name"></strong>“ wird mit allen Geräten und Programmierständen von diesem Gerät gelöscht. Das lässt sich nicht rückgängig machen.</p>
+    <p class="hinweis" id="loeschen-ordner" hidden>Die Datei des Bestands im verbundenen Ordner wird ebenfalls gelöscht.</p>
+    <p class="hinweis">Vorher als App-Datei sichern. Weitergegebene Fassungen auf anderen Geräten bleiben erhalten.</p>
+    <div class="aktionen dialog-fuss">
+      <button class="knopf" id="loeschen-sichern">⤓ App-Datei sichern</button>
+      <button class="knopf" id="loeschen-abbrechen">Abbrechen</button>
+      <button class="knopf gefahr-voll" id="loeschen-ok">Löschen</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-qr-lesen" class="dialog dialog-schmal">
+    <form method="dialog" class="dialog-kopf">
+      <h2>QR-Code einlesen</h2>
+      <button class="knopf-flach" value="abbruch" aria-label="Schließen">✕</button>
+    </form>
+    <p class="hinweis">QR-Codes nacheinander vor die Kamera halten – bei mehreren Codes alle Teile. Oder ein Foto bzw. einen Screenshot wählen.</p>
+    <div class="kamera" id="qrl-kamera" hidden>
+      <video id="qrl-video" playsinline muted></video>
+      <div class="kamera-rahmen"></div>
+    </div>
+    <p class="qrl-status" id="qrl-status"></p>
+    <div class="start-sicherung">
+      <button class="knopf" id="qrl-kamera-btn">📷 Kamera starten</button>
+      <label class="knopf">🖼 Foto/Bild wählen<input type="file" id="qrl-datei" accept="image/*" multiple hidden></label>
+      <button class="knopf" id="qrl-handy-btn" title="Ein Smartphone als Kamera verwenden – z. B. für einen PC ohne Kamera">📱 Handy als Scanner</button>
+    </div>
+    <div class="handy-koppeln" id="qrl-handy" hidden>
+      <p class="hinweis">Diesen Code mit der Kamera des Smartphones scannen. Die App öffnet sich dort als Scanner; jeder damit gelesene QR-Code kommt hier an. PC und Handy brauchen Internet für den Verbindungsaufbau.</p>
+      <div class="qr qr-klein" id="qrl-handy-qr"></div>
+      <p class="qrl-status" id="qrl-handy-status"></p>
+      <button class="knopf" id="qrl-handy-ende">Verbindung beenden</button>
+    </div>
+    <ul class="qrl-liste" id="qrl-liste"></ul>
+    <div class="aktionen dialog-fuss">
+      <button class="knopf" id="qrl-abbrechen">Abbrechen</button>
+      <button class="knopf primaer" id="qrl-uebernehmen" disabled>Übernehmen</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-fernscanner" class="dialog dialog-schmal">
+    <div class="dialog-kopf">
+      <h2>Scanner für PC</h2>
+    </div>
+    <p class="qrl-status" id="fs-status">Verbinde mit dem PC …</p>
+    <div class="kamera" id="fs-kamera" hidden>
+      <video id="fs-video" playsinline muted></video>
+      <div class="kamera-rahmen"></div>
+    </div>
+    <p class="hinweis">QR-Codes eines Bestands (vom Bildschirm oder ausgedruckt) vor die Kamera halten – sie werden an den PC übertragen und dort eingelesen.</p>
+    <ul class="qrl-liste" id="fs-liste"></ul>
+    <div class="aktionen dialog-fuss">
+      <button class="knopf" id="fs-kamera-btn" hidden>📷 Kamera starten</button>
+      <button class="knopf primaer" id="fs-ende">Beenden</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="meldung" role="status" aria-live="polite"></div>
+
+  <footer class="fuss">
+    Inhalte nach Vorlage „Übersicht HRT TZ 2026“ ·
+    <a href="https://github.com/lukas2138/tz-app-funkgeraete" target="_blank" rel="noopener">Quellcode</a> ·
+    <a href="anleitung.html">Anleitung</a> ·
+    <a href="impressum.html">Impressum</a>
+  </footer>
+</body>
+</html>
